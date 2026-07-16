@@ -1,40 +1,43 @@
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.by import By
+from locators import Locators
+from constants import BASE_URL
+from helpers import click_constructor_button, click_logout_button
+import time
 
-class Locators:
-    """Все локаторы для Stellar Burgers"""
+class TestPageTransitions:
+    """Тесты переходов между страницами"""
     
-    # ======== ГЛАВНАЯ СТРАНИЦА ========
-    MAIN_PAGE_HEADER = (By.XPATH, "//h1[contains(text(), 'Соберите бургер')]")
-    LOGIN_BUTTON_MAIN = (By.XPATH, "//button[text()='Войти в аккаунт']")
+    def test_go_to_personal_account(self, driver):
+        """Переход в личный кабинет"""
+        driver.get(BASE_URL + "profile")
+        time.sleep(1)
+        assert "profile" in driver.current_url
     
-    # ИСПРАВЛЕНО: Личный кабинет
-    PERSONAL_ACCOUNT = (By.XPATH, "//p[text()='Личный кабинет']/parent::a")
+    def test_go_from_profile_to_constructor_button(self, driver):
+        """Переход из кабинета в конструктор по кнопке «Конструктор»"""
+        driver.get(BASE_URL + "profile")
+        time.sleep(1)
+        click_constructor_button(driver)
+        assert WebDriverWait(driver, 10).until(
+            EC.visibility_of_element_located(Locators.MAIN_PAGE_HEADER)
+        ).is_displayed()
     
-    # ИСПРАВЛЕНО: Конструктор
-    CONSTRUCTOR_BUTTON = (By.XPATH, "//p[text()='Конструктор']/parent::a")
+    def test_go_from_profile_to_logo(self, driver):
+        """Переход из кабинета в конструктор по логотипу"""
+        driver.get(BASE_URL + "profile")
+        time.sleep(1)
+        driver.find_element(*Locators.LOGO).click()
+        assert WebDriverWait(driver, 10).until(
+            EC.visibility_of_element_located(Locators.MAIN_PAGE_HEADER)
+        ).is_displayed()
     
-    LOGO = (By.XPATH, "//div[contains(@class, 'AppHeader_header__logo')]/a")
-    
-    # ======== КОНСТРУКТОР ========
-    BUNS_TAB = (By.XPATH, "//span[text()='Булки']/parent::div")
-    SAUCES_TAB = (By.XPATH, "//span[text()='Соусы']/parent::div")
-    FILLINGS_TAB = (By.XPATH, "//span[text()='Начинки']/parent::div")
-    ACTIVE_TAB = (By.XPATH, "//div[contains(@class, 'tab_tab_type_current__2BEPc')]//span")
-    
-    # ======== РЕГИСТРАЦИЯ ========
-    REGISTER_LINK = (By.XPATH, "//a[text()='Зарегистрироваться']")
-    NAME_INPUT = (By.XPATH, "//label[text()='Имя']/following-sibling::input")
-    EMAIL_INPUT = (By.XPATH, "//label[text()='Email']/following-sibling::input")
-    PASSWORD_INPUT = (By.XPATH, "//label[text()='Пароль']/following-sibling::input")
-    REGISTER_BUTTON = (By.XPATH, "//button[text()='Зарегистрироваться']")
-    PASSWORD_ERROR = (By.XPATH, "//p[text()='Некорректный пароль']")
-    
-    # ======== ВХОД ========
-    LOGIN_PAGE_HEADER = (By.XPATH, "//h2[text()='Вход']")
-    EMAIL_LOGIN = (By.XPATH, "//input[@name='name']")
-    PASSWORD_LOGIN = (By.XPATH, "//input[@name='Пароль']")
-    LOGIN_BUTTON = (By.XPATH, "//button[text()='Войти']")
-    
-    # ======== ЛИЧНЫЙ КАБИНЕТ ========
-    PROFILE_HEADER = (By.XPATH, "//a[text()='Профиль']")
-    LOGOUT_BUTTON = (By.XPATH, "//button[text()='Выход']")
+    def test_logout(self, driver):
+        """Выход из аккаунта"""
+        driver.get(BASE_URL + "profile")
+        time.sleep(1)
+        click_logout_button(driver)
+        assert WebDriverWait(driver, 10).until(
+            EC.visibility_of_element_located(Locators.LOGIN_PAGE_HEADER)
+        ).is_displayed()
