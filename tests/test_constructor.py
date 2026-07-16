@@ -1,14 +1,15 @@
 from locators import Locators
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+from constants import BASE_URL  # ДОБАВЛЕН ИМПОРТ
 
 class TestConstructor:
     """Тесты конструктора"""
     
-    URL = "https://stellarburgers.education-services.ru/"
+    # URL = "https://stellarburgers.education-services.ru/"  ← УДАЛИТЬ!
     
     def test_switch_to_buns_tab(self, driver):
-        driver.get(self.URL)
+        driver.get(BASE_URL)  # ИСПРАВЛЕНО
         WebDriverWait(driver, 10).until(
             EC.presence_of_element_located(Locators.MAIN_PAGE_HEADER)
         )
@@ -23,7 +24,7 @@ class TestConstructor:
         assert active_tab.text == "Булки"
     
     def test_switch_to_sauces_tab(self, driver):
-        driver.get(self.URL)
+        driver.get(BASE_URL)  # ИСПРАВЛЕНО
         WebDriverWait(driver, 10).until(
             EC.presence_of_element_located(Locators.MAIN_PAGE_HEADER)
         )
@@ -38,7 +39,7 @@ class TestConstructor:
         assert active_tab.text == "Соусы"
     
     def test_switch_to_fillings_tab(self, driver):
-        driver.get(self.URL)
+        driver.get(BASE_URL)  # ИСПРАВЛЕНО
         WebDriverWait(driver, 10).until(
             EC.presence_of_element_located(Locators.MAIN_PAGE_HEADER)
         )
